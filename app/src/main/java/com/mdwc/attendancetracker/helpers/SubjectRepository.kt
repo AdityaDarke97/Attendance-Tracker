@@ -21,5 +21,7 @@ class SubjectRepository(private val dao: AttendanceDao) {
 
     suspend fun saveAttendance(record: Attendance) = dao.upsertAttendance(record)
 
+    fun subjectStats(subjectId: Long) = dao.getSubjectStats(subjectId)
+
     suspend fun clearAttendance(subjectId: Long, date: Long) = dao.deleteAttendance(subjectId, date)
 }

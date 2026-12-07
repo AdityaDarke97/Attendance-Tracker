@@ -1,10 +1,12 @@
 package com.mdwc.attendancetracker.models
 
 import android.app.Application
+import com.mdwc.attendancetracker.helpers.summarize
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.viewModelScope
 import com.mdwc.attendancetracker.helpers.SubjectRepository
+import com.mdwc.attendancetracker.helpers.SummaryUiState
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.map
@@ -44,4 +46,11 @@ class CalendarViewModel(
     fun clearAttendance(date: LocalDate) {
         viewModelScope.launch { repository.clearAttendance(subjectId, date.toEpochDay()) }
     }
+
+    val summary: StateFlow<SummaryUiState?> =
+        repository.subjectStats(subjectId)
+            .map { stats ->
+                stats?.let { summarize(it.attended, it.total, it.target) }
+            }
+            .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 }

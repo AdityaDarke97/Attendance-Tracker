@@ -6,5 +6,7 @@
     <color name="lightpurple">#A87bf4</color>
     <color name="green_present">#8F4CAF50</color>
     <color name="red_absent">#8FF44336</color>
-
+    <color name="status_on_track">#8F4CAF50</color>
+    <color name="status_below">#8FF44336</color>
+    <color name="status_neutral">#fff</color>
 </resources>

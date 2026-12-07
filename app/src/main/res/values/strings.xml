@@ -65,4 +65,5 @@
     <string name="jump_prev">Jump to Previous Month</string>
     <string name="jump_next">Jump to Next Month</string>
     <string name="create_subject">Create Subject</string>
+    <string name="overall">OVERALL</string>
 </resources>

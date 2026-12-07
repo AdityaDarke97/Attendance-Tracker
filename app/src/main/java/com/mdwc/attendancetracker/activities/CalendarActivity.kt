@@ -1,5 +1,6 @@
 package com.mdwc.attendancetracker.activities
 
+import android.content.res.ColorStateList
 import android.os.Bundle
 import android.view.View
 import android.widget.TextView
@@ -23,6 +24,8 @@ import com.mdwc.attendancetracker.R
 import com.mdwc.attendancetracker.databinding.ActivityCalendarBinding
 import com.mdwc.attendancetracker.databinding.AttendanceInputLayoutBinding
 import com.mdwc.attendancetracker.helpers.DayViewContainer
+import com.mdwc.attendancetracker.helpers.SummaryStatus
+import com.mdwc.attendancetracker.helpers.SummaryUiState
 import com.mdwc.attendancetracker.models.Attendance
 import com.mdwc.attendancetracker.models.CalendarViewModel
 import kotlinx.coroutines.launch
@@ -55,6 +58,7 @@ class CalendarActivity : AppCompatActivity() {
         //call main functions
         setupHeader(subjectName)
         observeRecords()
+        observeSummary()
         setupCalendar()
 
     }
@@ -271,4 +275,54 @@ class CalendarActivity : AppCompatActivity() {
             binding.monthTv.text = month.yearMonth.format(DateTimeFormatter.ofPattern("MMMM yyyy"))
         }
     }
+
+    private fun observeSummary() {
+        lifecycleScope.launch {
+            repeatOnLifecycle(Lifecycle.State.STARTED) {
+                viewModel.summary.collect { renderSummary(it) }
+            }
+        }
+    }
+
+    private fun renderSummary(state: SummaryUiState?) {
+        if (state == null) {
+            binding.summaryCard.visibility = View.GONE
+            return
+        }
+        binding.summaryCard.visibility = View.VISIBLE
+
+        val (colorRes, chipText) = when (state.status) {
+            SummaryStatus.NO_DATA      -> R.color.status_neutral to "No data"
+            SummaryStatus.ON_TRACK     -> R.color.status_on_track to "On track"
+            SummaryStatus.BELOW_TARGET -> R.color.status_below to "Below target"
+        }
+        val color = ContextCompat.getColor(this, colorRes)
+
+        binding.summaryRing.progressBarColor = color
+        binding.summaryRing.progress = state.percent ?: 0f
+        binding.summaryPercent.text = state.percent?.let { "${it.toInt()}%" } ?: "--"
+
+        binding.summaryStatus.text = chipText
+        binding.summaryStatus.backgroundTintList = ColorStateList.valueOf(color)
+
+        binding.summaryStats.text =
+            "Attended ${state.attended}/${state.total} · Target ${state.target}%"
+
+        val message: String? = when {
+            state.status == SummaryStatus.NO_DATA -> null
+            state.canSkip != null && state.canSkip > 0 ->
+                "You can skip ${state.canSkip} more ${lectures(state.canSkip)}"
+            state.canSkip != null ->
+                "Right on target. Don't miss the next lecture"
+            state.targetUnreachable ->
+                "Target can't be reached any more"
+            state.mustAttend != null ->
+                "Attend the next ${state.mustAttend} ${lectures(state.mustAttend)} to reach ${state.target}%"
+            else -> null
+        }
+        binding.summaryMessage.text = message
+        binding.summaryMessage.visibility = if (message == null) View.GONE else View.VISIBLE
+    }
+
+    private fun lectures(n: Int) = if (n == 1) "lecture" else "lectures"
 }

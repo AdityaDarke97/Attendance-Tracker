@@ -1,0 +1,65 @@
+package com.mdwc.attendancetracker.helpers
+enum class SummaryStatus { NO_DATA, ON_TRACK, BELOW_TARGET }
+
+data class SummaryUiState(
+    val status: SummaryStatus,
+    val percent: Float?,
+    val attended: Int,
+    val total: Int,
+    val target: Int,
+    val canSkip: Int? = null,
+    val mustAttend: Int? = null,
+    val targetUnreachable: Boolean = false
+)
+fun summarize(attended: Int, total: Int, target: Int): SummaryUiState {
+    val t = target.coerceIn(1, 100)
+
+    if (total == 0) {
+        return SummaryUiState(
+            status = SummaryStatus.NO_DATA,
+            percent = null,
+            attended = attended,
+            total = total,
+            target = t
+        )
+    }
+
+    val percent = attended * 100f / total
+
+    val onTrack = 100 * attended >= t * total
+
+    if (onTrack) {
+        val canSkip = (100 * attended - t * total) / t
+        return SummaryUiState(
+            status = SummaryStatus.ON_TRACK,
+            percent = percent,
+            attended = attended,
+            total = total,
+            target = t,
+            canSkip = canSkip
+        )
+    }
+
+    val gap = 100 - t
+    if (gap == 0) {
+        return SummaryUiState(
+            status = SummaryStatus.BELOW_TARGET,
+            percent = percent,
+            attended = attended,
+            total = total,
+            target = t,
+            targetUnreachable = true
+        )
+    }
+
+    val deficit = t * total - 100 * attended
+    val mustAttend = (deficit + gap - 1) / gap
+    return SummaryUiState(
+        status = SummaryStatus.BELOW_TARGET,
+        percent = percent,
+        attended = attended,
+        total = total,
+        target = t,
+        mustAttend = mustAttend
+    )
+}
