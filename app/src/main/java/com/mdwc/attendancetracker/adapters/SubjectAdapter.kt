@@ -5,18 +5,24 @@ import android.view.View
 import android.view.View.OnLongClickListener
 import android.view.ViewGroup
 import android.widget.Toast
+import androidx.core.content.ContextCompat
 import androidx.core.content.ContextCompat.getColor
 import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.ListAdapter
 import androidx.recyclerview.widget.RecyclerView
 import com.mdwc.attendancetracker.R
 import com.mdwc.attendancetracker.databinding.SubjectsCardBinding
+import com.mdwc.attendancetracker.helpers.SummaryStatus
+import com.mdwc.attendancetracker.helpers.colorRes
+import com.mdwc.attendancetracker.helpers.percentText
+import com.mdwc.attendancetracker.helpers.summarize
 import com.mdwc.attendancetracker.models.SubjectWithStats
 import kotlin.math.roundToInt
 
 
 class SubjectAdapter(
-    private val onClick: (SubjectWithStats) -> Unit
+    private val onClick: (SubjectWithStats) -> Unit,
+    private val onLongClick: (SubjectWithStats, View) -> Unit
 ) : ListAdapter<SubjectWithStats, SubjectAdapter.VH>(DIFF) {
 
     class VH(val binding: SubjectsCardBinding) : RecyclerView.ViewHolder(binding.root)
@@ -28,32 +34,21 @@ class SubjectAdapter(
         val item = getItem(position)
         with(holder.binding) {
             subName.text = item.name
+            val s = summarize(item.attended, item.total, item.target)
 
-            val pct = if (item.total == 0) null else item.attended * 100f / item.total
-
-            if (pct == null) {
-                percentage.text = "0%"
-                percentageCircle.progress=0F
-            } else {
-                if (pct >= item.target) {
-                    percentageCircle.progressBarColor= getColor(holder.itemView.context,R.color.green_present)
-                }
-                else{
-                    percentageCircle.progressBarColor= getColor(holder.itemView.context,R.color.red_absent)
-                }
-                percentage.text = "${pct.roundToInt()}%"
-                percentageCircle.visibility = View.VISIBLE
-                percentageCircle.setProgressWithAnimation(pct,500)
+            subName.text = item.name
+            percentage.text = s.percentText()
+            percentageCircle.progress = s.percent ?: 0f
+            percentageCircle.progressBarColor =
+                getColor(root.context, s.status.colorRes())
+            subTarget.text = when (s.status) {
+                SummaryStatus.NO_DATA -> "No lectures yet · Target ${s.target}%"
+                else -> "${s.attended}/${s.total} · Target ${s.target}%"
             }
-
-
             root.setOnClickListener { onClick(item) }
+
             root.setOnLongClickListener { v ->
-                Toast.makeText(
-                    v.context,
-                    "Long pressed on "+subName.text,
-                    Toast.LENGTH_SHORT
-                ).show()
+                onLongClick(item, v)
                 true
             }
         }

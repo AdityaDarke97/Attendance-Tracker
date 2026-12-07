@@ -12,5 +12,5 @@
     <color name="grey_drag_handle">#777777</color>
     <color name="status_on_track">#8F4CAF50</color>
     <color name="status_below">#8FF44336</color>
-    <color name="status_neutral">#fff</color>
+    <color name="status_neutral">#6B6B6B</color>
 </resources>

@@ -26,6 +26,8 @@ import com.mdwc.attendancetracker.databinding.AttendanceInputLayoutBinding
 import com.mdwc.attendancetracker.helpers.DayViewContainer
 import com.mdwc.attendancetracker.helpers.SummaryStatus
 import com.mdwc.attendancetracker.helpers.SummaryUiState
+import com.mdwc.attendancetracker.helpers.colorRes
+import com.mdwc.attendancetracker.helpers.percentText
 import com.mdwc.attendancetracker.models.Attendance
 import com.mdwc.attendancetracker.models.CalendarViewModel
 import kotlinx.coroutines.launch
@@ -296,11 +298,11 @@ class CalendarActivity : AppCompatActivity() {
             SummaryStatus.ON_TRACK     -> R.color.status_on_track to "On track"
             SummaryStatus.BELOW_TARGET -> R.color.status_below to "Below target"
         }
-        val color = ContextCompat.getColor(this, colorRes)
 
+        val color = ContextCompat.getColor(this, state.status.colorRes())
         binding.summaryRing.progressBarColor = color
         binding.summaryRing.progress = state.percent ?: 0f
-        binding.summaryPercent.text = state.percent?.let { "${it.toInt()}%" } ?: "--"
+        binding.summaryPercent.text = state.percentText()
 
         binding.summaryStatus.text = chipText
         binding.summaryStatus.backgroundTintList = ColorStateList.valueOf(color)

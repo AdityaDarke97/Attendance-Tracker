@@ -21,8 +21,8 @@ interface AttendanceDao {
     @Insert
     suspend fun insertSubject(subject: SubjectAttendance): Long
 
-    @Delete
-    suspend fun deleteSubject(subject: SubjectAttendance)
+    @Query("DELETE FROM subjects WHERE id = :id")
+    suspend fun deleteSubjectById(id: Long)
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun upsertAttendance(record: Attendance)
@@ -61,4 +61,7 @@ interface AttendanceDao {
 """
     )
     fun getSubjectStats(subjectId: Long): Flow<SubjectWithStats?>
+
+    @Query("UPDATE subjects SET name = :name, target = :target WHERE id = :id")
+    suspend fun updateSubject(id: Long, name: String, target: Int)
 }

@@ -1,4 +1,8 @@
 package com.mdwc.attendancetracker.helpers
+
+import androidx.annotation.ColorRes
+import com.mdwc.attendancetracker.R
+
 enum class SummaryStatus { NO_DATA, ON_TRACK, BELOW_TARGET }
 
 data class SummaryUiState(
@@ -63,3 +67,12 @@ fun summarize(attended: Int, total: Int, target: Int): SummaryUiState {
         mustAttend = mustAttend
     )
 }
+
+@ColorRes
+fun SummaryStatus.colorRes(): Int = when (this) {
+    SummaryStatus.NO_DATA      -> R.color.status_neutral
+    SummaryStatus.ON_TRACK     -> R.color.status_on_track
+    SummaryStatus.BELOW_TARGET -> R.color.status_below
+}
+
+fun SummaryUiState.percentText(): String = percent?.let { "${it.toInt()}%" } ?: "--"

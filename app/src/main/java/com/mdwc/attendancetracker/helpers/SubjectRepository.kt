@@ -1,5 +1,6 @@
 package com.mdwc.attendancetracker.helpers
 
+import android.R
 import com.mdwc.attendancetracker.models.Attendance
 import com.mdwc.attendancetracker.models.AttendanceDao
 import com.mdwc.attendancetracker.models.SubjectAttendance
@@ -14,7 +15,9 @@ class SubjectRepository(private val dao: AttendanceDao) {
     suspend fun addSubject(name: String, target: Int): Long =
         dao.insertSubject(SubjectAttendance(name = name.trim(), target = target))
 
-    suspend fun deleteSubject(subject: SubjectAttendance) = dao.deleteSubject(subject)
+    suspend fun deleteSubject(subjectId: Long) = dao.deleteSubjectById(subjectId)
+
+    suspend fun updateSubject(subjectId: Long, name: String, target: Int) = dao.updateSubject(subjectId,name,target)
 
     fun recordsForSubject(subjectId: Long): Flow<List<Attendance>> =
         dao.getRecordsForSubject(subjectId)

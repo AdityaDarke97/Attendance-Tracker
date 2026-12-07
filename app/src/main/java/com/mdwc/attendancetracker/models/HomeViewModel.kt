@@ -22,4 +22,11 @@ class HomeViewModel(app: Application) : AndroidViewModel(app) {
         if (name.isBlank()) return        // ignore empty names
         viewModelScope.launch { repository.addSubject(name, target) }
     }
+
+    fun deleteSubject(subjectId: Long) {
+        viewModelScope.launch { repository.deleteSubject(subjectId) }
+    }
+    fun updateSubject(subjectId: Long, subjectName: String, target: Int) {
+        viewModelScope.launch { repository.updateSubject(subjectId,subjectName,target) }
+    }
 }
