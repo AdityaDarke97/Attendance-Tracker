@@ -51,6 +51,7 @@
 
         </androidx.constraintlayout.widget.ConstraintLayout>
 
+
         <androidx.constraintlayout.widget.ConstraintLayout
             android:layout_width="match_parent"
             android:layout_height="match_parent"
@@ -59,6 +60,100 @@
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toBottomOf="@id/top_bar">
+
+            <com.google.android.material.card.MaterialCardView
+                android:id="@+id/overall_card"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginHorizontal="16dp"
+                android:layout_marginTop="16dp"
+                android:visibility="gone"
+                tools:visibility="visible"
+                app:cardBackgroundColor="#2F2F2F"
+                app:cardCornerRadius="16dp"
+                app:cardElevation="0dp"
+                app:strokeWidth="0dp"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toTopOf="parent">
+
+                <androidx.constraintlayout.widget.ConstraintLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:padding="16dp">
+
+                    <com.mikhaellopez.circularprogressbar.CircularProgressBar
+                        android:id="@+id/overall_ring"
+                        android:layout_width="56dp"
+                        android:layout_height="56dp"
+                        app:cpb_background_progressbar_color="#33FFFFFF"
+                        app:cpb_background_progressbar_width="5dp"
+                        app:cpb_progress_max="100"
+                        app:cpb_progressbar_color="#4CAF50"
+                        app:cpb_progressbar_width="5dp"
+                        app:cpb_round_border="true"
+                        app:layout_constraintBottom_toBottomOf="parent"
+                        app:layout_constraintStart_toStartOf="parent"
+                        app:layout_constraintTop_toTopOf="parent" />
+
+                    <TextView
+                        android:id="@+id/overall_percent"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:fontFamily="@font/poppins_medium"
+                        android:textColor="@color/textColor"
+                        android:textSize="14sp"
+                        tools:text="72%"
+                        app:layout_constraintBottom_toBottomOf="@id/overall_ring"
+                        app:layout_constraintEnd_toEndOf="@id/overall_ring"
+                        app:layout_constraintStart_toStartOf="@id/overall_ring"
+                        app:layout_constraintTop_toTopOf="@id/overall_ring" />
+
+                    <TextView
+                        android:id="@+id/overall_title"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="16dp"
+                        android:fontFamily="@font/poppins_medium"
+                        android:text="Overall"
+                        android:textColor="@color/textColor"
+                        android:textSize="16sp"
+                        app:layout_constraintStart_toEndOf="@id/overall_ring"
+                        app:layout_constraintTop_toTopOf="@id/overall_ring" />
+
+                    <TextView
+                        android:id="@+id/overall_status"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:background="@drawable/bg_status_chip"
+                        android:gravity="center_vertical"
+                        android:fontFamily="@font/poppins_medium"
+                        android:drawablePadding="4dp"
+                        android:paddingHorizontal="10dp"
+                        android:paddingVertical="3dp"
+                        android:textColor="#fff"
+                        android:textSize="11sp"
+                        app:layout_constraintBottom_toBottomOf="@id/overall_title"
+                        app:layout_constraintEnd_toEndOf="parent"
+                        app:layout_constraintTop_toTopOf="@id/overall_title" />
+
+                    <TextView
+                        android:id="@+id/overall_subtitle"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="6dp"
+                        android:ellipsize="end"
+                        android:fontFamily="@font/poppins_light"
+                        android:maxLines="1"
+                        android:textColor="@color/muted_gray"
+                        android:textSize="13sp"
+                        tools:text="2 of 3 subjects on track"
+                        app:layout_constraintEnd_toEndOf="parent"
+                        app:layout_constraintStart_toStartOf="@id/overall_title"
+                        app:layout_constraintTop_toBottomOf="@id/overall_title" />
+
+                </androidx.constraintlayout.widget.ConstraintLayout>
+            </com.google.android.material.card.MaterialCardView>
 
 
             <TextView
@@ -72,7 +167,7 @@
                 android:textColor="@color/textColor"
                 android:textSize="16sp"
                 app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintTop_toTopOf="parent" />
+                app:layout_constraintTop_toBottomOf="@id/overall_card"/>
 
             <!--        <Button-->
             <!--            android:layout_width="wrap_content"-->
@@ -88,13 +183,15 @@
 
             <androidx.recyclerview.widget.RecyclerView
                 android:id="@+id/subjects_recycler"
-                android:layout_width="match_parent"
-                android:layout_height="match_parent"
+                android:layout_width="0dp"
+                android:layout_height="0dp"
+                android:layout_marginTop="12dp"
                 android:clipToPadding="false"
-                android:layout_marginTop="45dp"
                 android:paddingBottom="100dp"
+                app:layout_constraintBottom_toBottomOf="parent"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintStart_toStartOf="parent"
                 app:layout_constraintTop_toBottomOf="@id/subs" />
-
         </androidx.constraintlayout.widget.ConstraintLayout>
 
     </androidx.constraintlayout.widget.ConstraintLayout>

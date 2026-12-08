@@ -1,11 +1,13 @@
 package com.mdwc.attendancetracker.fragments
 
 import android.content.Intent
+import android.content.res.ColorStateList
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.PopupMenu
+import androidx.core.content.ContextCompat
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
 import androidx.lifecycle.Lifecycle
@@ -18,9 +20,13 @@ import com.mdwc.attendancetracker.activities.AddSubjectActivity
 import com.mdwc.attendancetracker.activities.CalendarActivity
 import com.mdwc.attendancetracker.adapters.SubjectAdapter
 import com.mdwc.attendancetracker.databinding.FragmentHomeBinding
+import com.mdwc.attendancetracker.helpers.OverallStatus
+import com.mdwc.attendancetracker.helpers.OverallUiState
+import com.mdwc.attendancetracker.helpers.colorRes
 import com.mdwc.attendancetracker.models.HomeViewModel
 import com.mdwc.attendancetracker.models.SubjectWithStats
 import kotlinx.coroutines.launch
+import kotlin.math.ceil
 
 class HomeFragment : Fragment() {
 
@@ -53,6 +59,8 @@ class HomeFragment : Fragment() {
                 viewModel.subjects.collect { adapter.submitList(it) }
             }
         }
+
+        observeOverall()
     }
 
     private fun openCalendar(subject: SubjectWithStats) {
@@ -105,5 +113,64 @@ class HomeFragment : Fragment() {
     override fun onDestroyView() {
         super.onDestroyView()
         _binding = null
+    }
+
+    private fun observeOverall() {
+        viewLifecycleOwner.lifecycleScope.launch {
+            viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
+                viewModel.overall.collect { renderOverall(it) }
+            }
+        }
+    }
+
+    private fun renderOverall(state: OverallUiState?) {
+        // null = not loaded yet; zero subjects = nothing to summarise
+        if (state == null || state.subjectCount == 0) {
+            binding.overallCard.visibility = View.GONE
+            return
+        }
+        binding.overallCard.visibility = View.VISIBLE
+
+        val color = ContextCompat.getColor(requireContext(), state.status.colorRes())
+
+        binding.overallRing.progressBarColor = color
+        binding.overallRing.progress = state.percent ?: 0f
+        binding.overallPercent.text = state.percent?.let { "${ceil(it).toInt()}%" } ?: "--"
+
+        when (state.status) {
+            OverallStatus.NO_DATA -> {
+                binding.overallStatus.setCompoundDrawablesWithIntrinsicBounds(
+                    null,
+                    null,
+                    null,
+                    null
+                ); binding.overallStatus.text = "No data"
+            }
+
+            OverallStatus.ALL_ON_TRACK -> {
+                binding.overallStatus.setCompoundDrawablesWithIntrinsicBounds(
+                    ContextCompat.getDrawable(requireContext(), R.drawable.on_track),
+                    null,
+                    null,
+                    null
+                )
+                binding.overallStatus.text = "All on track"
+            }
+
+            OverallStatus.SOME_BELOW -> {
+                binding.overallStatus.setCompoundDrawablesWithIntrinsicBounds(
+                    ContextCompat.getDrawable(requireContext(), R.drawable.warning),
+                    null,
+                    null,
+                    null
+                )
+                binding.overallStatus.text = "${state.belowCount} below target"
+            }
+        }
+        binding.overallStatus.backgroundTintList = ColorStateList.valueOf(color)
+
+        binding.overallSubtitle.text =
+            if (state.subjectsWithData == 0) "No lectures recorded yet"
+            else "${state.onTrackCount} of ${state.subjectsWithData} subjects on track"
     }
 }

@@ -8,8 +8,6 @@ import android.widget.Toast
 import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
-import androidx.core.view.ViewCompat
-import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.children
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
@@ -23,11 +21,15 @@ import com.kizitonwose.calendar.view.MonthDayBinder
 import com.mdwc.attendancetracker.R
 import com.mdwc.attendancetracker.databinding.ActivityCalendarBinding
 import com.mdwc.attendancetracker.databinding.AttendanceInputLayoutBinding
+import com.mdwc.attendancetracker.databinding.ItemWhatifRowBinding
+import com.mdwc.attendancetracker.databinding.WhatifSheetBinding
 import com.mdwc.attendancetracker.helpers.DayViewContainer
 import com.mdwc.attendancetracker.helpers.SummaryStatus
 import com.mdwc.attendancetracker.helpers.SummaryUiState
 import com.mdwc.attendancetracker.helpers.colorRes
+import com.mdwc.attendancetracker.helpers.minToAttend
 import com.mdwc.attendancetracker.helpers.percentText
+import com.mdwc.attendancetracker.helpers.whatIf
 import com.mdwc.attendancetracker.models.Attendance
 import com.mdwc.attendancetracker.models.CalendarViewModel
 import kotlinx.coroutines.launch
@@ -37,6 +39,7 @@ import java.time.YearMonth
 import java.time.format.DateTimeFormatter
 import java.time.format.TextStyle
 import java.util.Locale
+import kotlin.math.floor
 
 class CalendarActivity : AppCompatActivity() {
 
@@ -67,6 +70,7 @@ class CalendarActivity : AppCompatActivity() {
 
     private fun setupCalendar() {
         //calendar view logic
+        binding.summaryWhatif.setOnClickListener { showWhatIfSheet() }
         binding.calendarView.dayBinder = object : MonthDayBinder<DayViewContainer> {
 
             override fun create(view: View) = DayViewContainer(view)
@@ -327,4 +331,48 @@ class CalendarActivity : AppCompatActivity() {
     }
 
     private fun lectures(n: Int) = if (n == 1) "lecture" else "lectures"
+
+    fun formatPercent1(p: Float) = String.format(Locale.getDefault(), "%.1f%%", floor(p * 10f) / 10f)
+
+    private fun showWhatIfSheet() {
+        val state = viewModel.summary.value ?: return
+        val dialog = BottomSheetDialog(this)
+        val sheet = WhatifSheetBinding.inflate(layoutInflater)
+        var next = 5                                   // default, range 1..30
+
+        fun render() {
+            sheet.whatifCount.text = next.toString()
+            sheet.whatifRows.removeAllViews()
+            for (row in whatIf(state.attended, state.total, state.target, next)) {
+                val rowBinding = ItemWhatifRowBinding.inflate(layoutInflater, sheet.whatifRows, false)
+
+                val label = when {
+                    row.missCount == 0   -> "Attend all $next"
+                    row.attendCount == 0 -> "Miss all $next"
+                    else                 -> "Attend ${row.attendCount}, miss ${row.missCount}"
+                }
+                rowBinding.rowLabel.text = label
+                rowBinding.rowPercent.text = formatPercent1(row.percent)
+
+                sheet.whatifRows.addView(rowBinding.root)
+
+            }
+
+            val min=minToAttend(state.attended, state.total, state.target, next)
+            val verb = if (state.status == SummaryStatus.ON_TRACK) "stay at" else "reach"
+
+            sheet.whatifSummary.text = when (min) {
+                null -> "Target of ${state.target}% can't be reached in the next $next ${lectures(next)}"
+                0    -> "You can skip all $next ${lectures(next)} and still stay at or above ${state.target}%."
+                else -> "To $verb ${state.target}%, attend at least $min of the next $next ${lectures(next)}."
+            }
+        }
+
+        sheet.whatifIncrement.setOnClickListener { if (next < 30) { next++; render() } }
+        sheet.whatifDecrement.setOnClickListener { if (next > 1)  { next--; render() } }
+
+        render()
+        dialog.setContentView(sheet.root)
+        dialog.show()
+    }
 }
