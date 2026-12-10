@@ -3,7 +3,7 @@ package com.mdwc.attendancetracker.helpers
 import androidx.annotation.ColorRes
 import androidx.annotation.DrawableRes
 import com.mdwc.attendancetracker.R
-import kotlin.math.ceil
+import kotlin.math.roundToInt
 
 enum class SummaryStatus { NO_DATA, ON_TRACK, BELOW_TARGET }
 
@@ -84,4 +84,4 @@ fun SummaryStatus.iconRes(): Int? = when (this) {
     SummaryStatus.NO_DATA -> null
 }
 
-fun SummaryUiState.percentText(): String = percent?.let { "${ceil(it).toInt()}%" } ?: "--"
+fun SummaryUiState.percentText(): String = percent?.let { "${it.roundToInt()}%" } ?: "--"

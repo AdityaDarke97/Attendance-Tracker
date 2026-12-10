@@ -161,32 +161,33 @@ class CalendarActivity : AppCompatActivity() {
         if (attendanceRecord == null) {
             sheetBinding.clearButton.visibility = View.GONE
         }
+        fun updateCountUi() {
+            sheetBinding.lecCount.text = count.toString()
 
-        // increment/decrement logic
+            val canDecrement = count > 1
+            val canIncrement = count < 10
+
+            sheetBinding.decrementLecCount.isEnabled = canDecrement
+            sheetBinding.decrementLecCount.alpha = if (canDecrement) 1f else 0.35f
+
+            sheetBinding.incrementLecCount.isEnabled = canIncrement
+            sheetBinding.incrementLecCount.alpha = if (canIncrement) 1f else 0.35f
+        }
+
         sheetBinding.incrementLecCount.setOnClickListener {
-            if (count >= 10) {
-                Toast.makeText(
-                    this@CalendarActivity,
-                    "Lecture Count can't be greater than 10!",
-                    Toast.LENGTH_SHORT
-                ).show()
-            } else {
+            if (count < 10) {
                 count++
-                sheetBinding.lecCount.text = count.toString()
+                updateCountUi()
             }
         }
+
         sheetBinding.decrementLecCount.setOnClickListener {
-            if (count == 1) {
-                Toast.makeText(
-                    this@CalendarActivity,
-                    "Lecture Count can't be less than 1",
-                    Toast.LENGTH_SHORT
-                ).show()
-            } else {
+            if (count > 1) {
                 count--
-                sheetBinding.lecCount.text = count.toString()
+                updateCountUi()
             }
         }
+        updateCountUi()
 
         sheetBinding.selectedDate.text = date.format(formatter)
 
@@ -336,43 +337,62 @@ class CalendarActivity : AppCompatActivity() {
 
     private fun lectures(n: Int) = if (n == 1) "lecture" else "lectures"
 
-    fun formatPercent1(p: Float) = String.format(Locale.getDefault(), "%.1f%%", floor(p * 10f) / 10f)
-
+    fun formatPercent1(p: Float) = String.format(Locale.getDefault(), "%.1f%%", p)
     private fun showWhatIfSheet() {
         val state = viewModel.summary.value ?: return
         val dialog = BottomSheetDialog(this)
         val sheet = WhatifSheetBinding.inflate(layoutInflater)
-        var next = 5                                   // default, range 1..30
+        var next = 5 // default, range 1..30
 
         fun render() {
             sheet.whatifCount.text = next.toString()
+            sheet.whatifDecrement.isEnabled = next > 1
+            sheet.whatifDecrement.alpha = if (next > 1) 1f else 0.35f
+            sheet.whatifIncrement.isEnabled = next < 30
+            sheet.whatifIncrement.alpha = if (next < 30) 1f else 0.35f
+
             sheet.whatifRows.removeAllViews()
-            for (row in whatIf(state.attended, state.total, state.target, next)) {
+
+            val rows = whatIf(state.attended, state.total, state.target, next)
+            for (row in rows) {
                 val rowBinding = ItemWhatifRowBinding.inflate(layoutInflater, sheet.whatifRows, false)
 
-                val label = when {
-                    row.missCount == 0   -> "Attend all $next"
-                    row.attendCount == 0 -> "Miss all $next"
-                    else                 -> "Attend ${row.attendCount}, miss ${row.missCount}"
+                val baseLabel = when {
+                    next == 1 && row.attendCount == 1 -> "Attend next lecture"
+                    next == 1 && row.attendCount == 0 -> "Miss next lecture"
+                    row.missCount == 0                -> "Attend all $next"
+                    row.attendCount == 0              -> "Miss all $next"
+                    else                              -> "Attend ${row.attendCount}, miss ${row.missCount}"
                 }
-                rowBinding.rowLabel.text = label
+                rowBinding.rowLabel.text = baseLabel
                 rowBinding.rowPercent.text = formatPercent1(row.percent)
-                val color = ContextCompat.getColor(this,
-                    if (row.meetsTarget) R.color.status_on_track else R.color.status_below)
+
+                val color = ContextCompat.getColor(
+                    this,
+                    if (row.meetsTarget) R.color.status_on_track else R.color.status_below
+                )
                 rowBinding.root.backgroundTintList =
-                    ColorStateList.valueOf(ColorUtils.setAlphaComponent(color, 51))   // ~20% opacity
+                    ColorStateList.valueOf(ColorUtils.setAlphaComponent(color, 51)) // ~20% opacity
                 rowBinding.rowPercent.setTextColor(color)
 
                 sheet.whatifRows.addView(rowBinding.root)
-
             }
 
-            val min=minToAttend(state.attended, state.total, state.target, next)
+            val min = minToAttend(state.attended, state.total, state.target, next)
             val verb = if (state.status == SummaryStatus.ON_TRACK) "stay at" else "reach"
 
             sheet.whatifSummary.text = when (min) {
-                null -> "Target of ${state.target}% can't be reached in the next $next ${lectures(next)}"
-                0    -> "You can skip all $next ${lectures(next)} and still stay at or above ${state.target}%."
+                null -> "Target of ${state.target}% can't be reached in the next $next ${lectures(next)}."
+                0    -> if (next == 1) {
+                    "You can skip the next lecture and still stay at or above ${state.target}%."
+                } else {
+                    "You can skip all $next lectures and still stay at or above ${state.target}%."
+                }
+                next -> if (next == 1) {
+                    "To $verb ${state.target}%, attend the next lecture."
+                } else {
+                    "To $verb ${state.target}%, attend all $next lectures."
+                }
                 else -> "To $verb ${state.target}%, attend at least $min of the next $next ${lectures(next)}."
             }
         }

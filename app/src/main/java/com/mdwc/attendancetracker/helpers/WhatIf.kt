@@ -4,39 +4,52 @@ data class WhatIfRow(
     val attendCount: Int,
     val missCount: Int,
     val percent: Float,
-    val meetsTarget: Boolean
+    val meetsTarget: Boolean,
+    val isThreshold: Boolean = false
 )
 
 fun whatIf(attended: Int, total: Int, target: Int, next: Int): List<WhatIfRow> {
+    if (next <= 0) return emptyList()
+
     val t = target.coerceIn(1, 100)
     val newTotal = total + next
+    val min = minToAttend(attended, total, t, next)
 
     fun row(k: Int) = WhatIfRow(
         attendCount = k,
         missCount = next - k,
         percent = 100f * (attended + k) / newTotal,
-        meetsTarget = 100 * (attended + k) >= t * newTotal
+        meetsTarget = 100 * (attended + k) >= t * newTotal,
+        isThreshold = (min != null && min > 0 && k == min)
     )
 
-    return listOf(next, next - 1, next / 2, 0)
+    val candidates = buildList {
+        add(next)                   // 1. Best case
+        add(0)                      // 2. Worst case
+        if (min != null && min in 1..next) {
+            add(min)                // 3. Lowest passing (threshold)
+            add(min - 1)            // 4. Highest failing (the cliff)
+        }
+        add(next / 2)               // 5. Midpoint filler
+        add(next - 1)               // 6. Near-best filler
+    }
+
+    return candidates
         .filter { it in 0..next }
         .distinct()
+        .take(4)                    // change to 5 if you prefer showing an extra row
         .sortedDescending()
-        .map { row(it) }
-
+        .map(::row)
 }
 
 fun minToAttend(attended: Int, total: Int, target: Int, next: Int): Int? {
+    if (next <= 0) return null
     val t = target.coerceIn(1, 100)
-    val d= t*(total + next)-100*attended
+    val d = t * (total + next) - 100 * attended
 
-    return if(d<=0){
-        0
-    }
-    else if((d+99)/100<=next){
-        (d+99)/100
-    }
-    else{
-        null
+    return when {
+        d <= 0 -> 0
+        (d + 99) / 100 <= next -> (d + 99) / 100
+        else -> null
     }
 }

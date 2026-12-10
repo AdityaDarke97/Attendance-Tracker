@@ -4,7 +4,7 @@ import androidx.annotation.ColorRes
 import androidx.annotation.DrawableRes
 import com.mdwc.attendancetracker.R
 import com.mdwc.attendancetracker.models.SubjectWithStats
-import kotlin.math.ceil
+import kotlin.math.roundToInt
 
 enum class OverallStatus { NO_DATA, ALL_ON_TRACK, SOME_BELOW }
 
@@ -37,7 +37,10 @@ fun summarizeOverall(subjects: List<SubjectWithStats>): OverallUiState {
     }
 
     val averagePercent = if (withData.isEmpty()) null
-    else withData.map { ceil(it.attended * 100f / it.total) }.average().toFloat()
+    else withData
+        .map { (it.attended * 100f / it.total).roundToInt() }
+        .average()
+        .toFloat()
 
     return OverallUiState(
         subjectCount = subjects.size,

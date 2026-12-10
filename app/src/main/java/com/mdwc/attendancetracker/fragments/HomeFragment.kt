@@ -22,13 +22,12 @@ import com.mdwc.attendancetracker.adapters.SubjectAdapter
 import com.mdwc.attendancetracker.databinding.FragmentHomeBinding
 import com.mdwc.attendancetracker.helpers.OverallStatus
 import com.mdwc.attendancetracker.helpers.OverallUiState
-import com.mdwc.attendancetracker.helpers.SummaryStatus
 import com.mdwc.attendancetracker.helpers.colorRes
 import com.mdwc.attendancetracker.helpers.iconRes
 import com.mdwc.attendancetracker.models.HomeViewModel
 import com.mdwc.attendancetracker.models.SubjectWithStats
 import kotlinx.coroutines.launch
-import kotlin.math.ceil
+import kotlin.math.roundToInt
 
 class HomeFragment : Fragment() {
 
@@ -144,7 +143,7 @@ class HomeFragment : Fragment() {
 
         binding.overallRing.progressBarColor = color
         binding.overallRing.progress = state.percent ?: 0f
-        binding.overallPercent.text = state.percent?.let { "${ceil(it).toInt()}%" } ?: "--"
+        binding.overallPercent.text = state.percent?.let { "${it.roundToInt()}%" } ?: "--"
 
 
         binding.overallStatus.setCompoundDrawablesWithIntrinsicBounds(chipIcon,null,null,null)
