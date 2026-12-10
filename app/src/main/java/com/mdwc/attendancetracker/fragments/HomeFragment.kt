@@ -22,7 +22,9 @@ import com.mdwc.attendancetracker.adapters.SubjectAdapter
 import com.mdwc.attendancetracker.databinding.FragmentHomeBinding
 import com.mdwc.attendancetracker.helpers.OverallStatus
 import com.mdwc.attendancetracker.helpers.OverallUiState
+import com.mdwc.attendancetracker.helpers.SummaryStatus
 import com.mdwc.attendancetracker.helpers.colorRes
+import com.mdwc.attendancetracker.helpers.iconRes
 import com.mdwc.attendancetracker.models.HomeViewModel
 import com.mdwc.attendancetracker.models.SubjectWithStats
 import kotlinx.coroutines.launch
@@ -131,42 +133,23 @@ class HomeFragment : Fragment() {
         }
         binding.overallCard.visibility = View.VISIBLE
 
+        val chipText = when (state.status) {
+            OverallStatus.NO_DATA -> "No data"
+            OverallStatus.ALL_ON_TRACK -> "All On track"
+            OverallStatus.SOME_BELOW -> "${state.belowCount} below target"
+        }
+
         val color = ContextCompat.getColor(requireContext(), state.status.colorRes())
+        val chipIcon = state.status.iconRes()?.let { resId -> ContextCompat.getDrawable(requireContext(), resId) }
 
         binding.overallRing.progressBarColor = color
         binding.overallRing.progress = state.percent ?: 0f
         binding.overallPercent.text = state.percent?.let { "${ceil(it).toInt()}%" } ?: "--"
 
-        when (state.status) {
-            OverallStatus.NO_DATA -> {
-                binding.overallStatus.setCompoundDrawablesWithIntrinsicBounds(
-                    null,
-                    null,
-                    null,
-                    null
-                ); binding.overallStatus.text = "No data"
-            }
 
-            OverallStatus.ALL_ON_TRACK -> {
-                binding.overallStatus.setCompoundDrawablesWithIntrinsicBounds(
-                    ContextCompat.getDrawable(requireContext(), R.drawable.on_track),
-                    null,
-                    null,
-                    null
-                )
-                binding.overallStatus.text = "All on track"
-            }
+        binding.overallStatus.setCompoundDrawablesWithIntrinsicBounds(chipIcon,null,null,null)
 
-            OverallStatus.SOME_BELOW -> {
-                binding.overallStatus.setCompoundDrawablesWithIntrinsicBounds(
-                    ContextCompat.getDrawable(requireContext(), R.drawable.warning),
-                    null,
-                    null,
-                    null
-                )
-                binding.overallStatus.text = "${state.belowCount} below target"
-            }
-        }
+        binding.overallStatus.text=chipText
         binding.overallStatus.backgroundTintList = ColorStateList.valueOf(color)
 
         binding.overallSubtitle.text =

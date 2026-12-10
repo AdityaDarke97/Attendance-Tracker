@@ -8,6 +8,7 @@ import android.widget.Toast
 import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
+import androidx.core.graphics.ColorUtils
 import androidx.core.view.children
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
@@ -27,6 +28,7 @@ import com.mdwc.attendancetracker.helpers.DayViewContainer
 import com.mdwc.attendancetracker.helpers.SummaryStatus
 import com.mdwc.attendancetracker.helpers.SummaryUiState
 import com.mdwc.attendancetracker.helpers.colorRes
+import com.mdwc.attendancetracker.helpers.iconRes
 import com.mdwc.attendancetracker.helpers.minToAttend
 import com.mdwc.attendancetracker.helpers.percentText
 import com.mdwc.attendancetracker.helpers.whatIf
@@ -304,12 +306,14 @@ class CalendarActivity : AppCompatActivity() {
         }
 
         val color = ContextCompat.getColor(this, state.status.colorRes())
+        val chipIcon = state.status.iconRes()?.let { resId -> ContextCompat.getDrawable(this, resId) }
         binding.summaryRing.progressBarColor = color
         binding.summaryRing.progress = state.percent ?: 0f
         binding.summaryPercent.text = state.percentText()
 
         binding.summaryStatus.text = chipText
         binding.summaryStatus.backgroundTintList = ColorStateList.valueOf(color)
+        binding.summaryStatus.setCompoundDrawablesWithIntrinsicBounds(chipIcon,null,null,null)
 
         binding.summaryStats.text =
             "Attended ${state.attended}/${state.total} · Target ${state.target}%"
@@ -353,6 +357,11 @@ class CalendarActivity : AppCompatActivity() {
                 }
                 rowBinding.rowLabel.text = label
                 rowBinding.rowPercent.text = formatPercent1(row.percent)
+                val color = ContextCompat.getColor(this,
+                    if (row.meetsTarget) R.color.status_on_track else R.color.status_below)
+                rowBinding.root.backgroundTintList =
+                    ColorStateList.valueOf(ColorUtils.setAlphaComponent(color, 51))   // ~20% opacity
+                rowBinding.rowPercent.setTextColor(color)
 
                 sheet.whatifRows.addView(rowBinding.root)
 

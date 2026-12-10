@@ -47,13 +47,13 @@ class LandingActivity : AppCompatActivity() {
             true
         }
 
-    }
-
-    private fun setCurrentFragment(fragment: Fragment) =
-        supportFragmentManager.beginTransaction().apply {
-            replace(R.id.frame_layout, fragment)
-            commit()
         }
+
+        private fun setCurrentFragment(fragment: Fragment) =
+            supportFragmentManager.beginTransaction().apply {
+                replace(R.id.frame_layout, fragment)
+                commit()
+            }
 
 }
 
