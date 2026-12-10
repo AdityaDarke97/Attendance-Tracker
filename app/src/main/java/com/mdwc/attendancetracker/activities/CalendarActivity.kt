@@ -299,7 +299,7 @@ class CalendarActivity : AppCompatActivity() {
         }
         binding.summaryCard.visibility = View.VISIBLE
 
-        val (colorRes, chipText) = when (state.status) {
+        val (_, chipText) = when (state.status) {
             SummaryStatus.NO_DATA      -> R.color.status_neutral to "No data"
             SummaryStatus.ON_TRACK     -> R.color.status_on_track to "On track"
             SummaryStatus.BELOW_TARGET -> R.color.status_below to "Below target"
