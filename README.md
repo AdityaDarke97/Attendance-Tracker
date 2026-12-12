@@ -7,8 +7,14 @@ Also, since I admire AnkiDroid (also a part-time contributor there) and am fond 
 
 External Libraries/Dependencies used:
 
-Room-Used for all the Database storing done inside a SQLite DB, learning experience for me since I usually work with NoSQL based databases. The database at this point contains two tables, subjects and attendance. subjects has three columns id, name and target (which is the target attendance for the given subject), attendance has 5 columns: id, subjectId (foreignkey relation with subject), date, isPresent and lectureCount. 
+Room-Used for all the Database storing done inside a SQLite DB, learning experience for me since I usually work with NoSQL based databases. 
+
+The revised db structure is:
+attendance: contains id, subjectId, date, isPresent, lectureCount (FOR per day attendance)
+subjects: id, name, target, startAttended, startTotal, colorIndex
+
+the subjectId inside 'attendance' has a foreignKey relation with id of the 'subjects' table
 
 Kizitonwose CalendarView: Used instead of the native CalendarView, comes with a few predefined methods, scrolling across months is easier.
 
-Mikhael Lopez's CircularImageView: Easy to set up alternative for Android's material CircularProgressIndicator, may remove later to reduce apk size.
+Mikhael Lopez's CircularProgressBar: Easy to set up alternative for Android's material CircularProgressIndicator, may remove later to reduce apk size.
