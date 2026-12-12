@@ -26,16 +26,16 @@ class HomeViewModel(app: Application) : AndroidViewModel(app) {
             .map { summarizeOverall(it) }
             .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
-    fun addSubject(name: String, target: Int) {
+    fun addSubject(name: String, target: Int, startAttended: Int, startTotal: Int, colorIndex:Int) {
         if (name.isBlank()) return        // ignore empty names
-        viewModelScope.launch { repository.addSubject(name, target) }
+        viewModelScope.launch { repository.addSubject(name, target, startAttended, startTotal, colorIndex) }
     }
 
     fun deleteSubject(subjectId: Long) {
         viewModelScope.launch { repository.deleteSubject(subjectId) }
     }
-    fun updateSubject(subjectId: Long, subjectName: String, target: Int) {
-        viewModelScope.launch { repository.updateSubject(subjectId,subjectName,target) }
+    fun updateSubject(subjectId: Long, subjectName: String, target: Int, startAttended: Int, startTotal: Int,colorIndex:Int) {
+        viewModelScope.launch { repository.updateSubject(subjectId, subjectName, target, startAttended, startTotal, colorIndex) }
     }
 
 }

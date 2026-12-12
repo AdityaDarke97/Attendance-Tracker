@@ -15,6 +15,7 @@ import com.mdwc.attendancetracker.databinding.SubjectsCardBinding
 import com.mdwc.attendancetracker.helpers.SummaryStatus
 import com.mdwc.attendancetracker.helpers.colorRes
 import com.mdwc.attendancetracker.helpers.percentText
+import com.mdwc.attendancetracker.helpers.subjectColorRes
 import com.mdwc.attendancetracker.helpers.summarize
 import com.mdwc.attendancetracker.models.SubjectWithStats
 import kotlin.math.roundToInt
@@ -27,8 +28,11 @@ class SubjectAdapter(
 
     class VH(val binding: SubjectsCardBinding) : RecyclerView.ViewHolder(binding.root)
 
-    override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): VH =
-        VH(SubjectsCardBinding.inflate(LayoutInflater.from(parent.context), parent, false))
+    override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): VH {
+        val binding = SubjectsCardBinding.inflate(LayoutInflater.from(parent.context), parent, false)
+        binding.root.clipToOutline = true
+        return VH(binding)
+    }
 
     override fun onBindViewHolder(holder: VH, position: Int) {
         val item = getItem(position)
@@ -36,7 +40,7 @@ class SubjectAdapter(
             subName.text = item.name
             val s = summarize(item.attended, item.total, item.target)
 
-            subName.text = item.name
+            colorStripe.setBackgroundColor(getColor(root.context, subjectColorRes(item.colorIndex)))
             percentage.text = s.percentText()
             percentageCircle.progress = s.percent ?: 0f
             percentageCircle.progressBarColor =

@@ -1,5 +1,6 @@
 package com.mdwc.attendancetracker.models
 
+import androidx.room3.ColumnInfo
 import androidx.room3.Entity
 import androidx.room3.ForeignKey
 import androidx.room3.Index
@@ -7,10 +8,12 @@ import androidx.room3.PrimaryKey
 
 @Entity(tableName = "subjects")
 data class SubjectAttendance(
-    @PrimaryKey(autoGenerate = true)
-    val id: Long = 0,
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
     val name: String,
-    val target: Int=75
+    val target: Int=75,
+    @ColumnInfo(defaultValue = "0") val startAttended: Int = 0,
+    @ColumnInfo(defaultValue = "0") val startTotal: Int = 0,
+    @ColumnInfo(defaultValue = "0") val colorIndex : Int = 0
 )
 
 @Entity(

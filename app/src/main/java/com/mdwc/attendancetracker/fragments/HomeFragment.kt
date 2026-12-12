@@ -86,6 +86,9 @@ class HomeFragment : Fragment() {
                                 putExtra(AddSubjectActivity.EXTRA_ID, subject.id)
                                 putExtra(AddSubjectActivity.EXTRA_NAME, subject.name)
                                 putExtra(AddSubjectActivity.EXTRA_TARGET, subject.target)
+                                putExtra(AddSubjectActivity.EXTRA_START_ATTENDED, subject.startAttended)
+                                putExtra(AddSubjectActivity.EXTRA_START_TOTAL, subject.startTotal)
+                                putExtra(AddSubjectActivity.EXTRA_COLOR, subject.colorIndex)
                             })
                         true
                     }
