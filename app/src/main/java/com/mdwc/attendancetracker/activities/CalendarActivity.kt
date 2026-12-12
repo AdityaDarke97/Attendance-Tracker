@@ -42,6 +42,7 @@ import java.time.format.DateTimeFormatter
 import java.time.format.TextStyle
 import java.util.Locale
 import kotlin.math.floor
+import kotlin.math.roundToInt
 
 class CalendarActivity : AppCompatActivity() {
 
@@ -336,8 +337,6 @@ class CalendarActivity : AppCompatActivity() {
     }
 
     private fun lectures(n: Int) = if (n == 1) "lecture" else "lectures"
-
-    fun formatPercent1(p: Float) = String.format(Locale.getDefault(), "%.1f%%", p)
     private fun showWhatIfSheet() {
         val state = viewModel.summary.value ?: return
         val dialog = BottomSheetDialog(this)
@@ -365,16 +364,21 @@ class CalendarActivity : AppCompatActivity() {
                     else                              -> "Attend ${row.attendCount}, miss ${row.missCount}"
                 }
                 rowBinding.rowLabel.text = baseLabel
-                rowBinding.rowPercent.text = formatPercent1(row.percent)
+                rowBinding.rowPercent.text = "${row.percent.roundToInt()}%"
 
                 val color = ContextCompat.getColor(
                     this,
                     if (row.meetsTarget) R.color.status_on_track else R.color.status_below
                 )
+
                 rowBinding.root.backgroundTintList =
                     ColorStateList.valueOf(ColorUtils.setAlphaComponent(color, 51)) // ~20% opacity
+
                 rowBinding.rowPercent.setTextColor(color)
 
+                rowBinding.rowPercent.setCompoundDrawablesRelativeWithIntrinsicBounds(
+                    if (row.meetsTarget) R.drawable.on_track else R.drawable.warning, 0, 0, 0
+                )
                 sheet.whatifRows.addView(rowBinding.root)
             }
 

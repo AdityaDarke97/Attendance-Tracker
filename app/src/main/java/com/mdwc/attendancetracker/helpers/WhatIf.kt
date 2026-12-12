@@ -19,7 +19,7 @@ fun whatIf(attended: Int, total: Int, target: Int, next: Int): List<WhatIfRow> {
         attendCount = k,
         missCount = next - k,
         percent = 100f * (attended + k) / newTotal,
-        meetsTarget = 100 * (attended + k) >= t * newTotal,
+        meetsTarget = meetsTarget(attended + k, newTotal, t),
         isThreshold = (min != null && min > 0 && k == min)
     )
 
@@ -45,11 +45,12 @@ fun whatIf(attended: Int, total: Int, target: Int, next: Int): List<WhatIfRow> {
 fun minToAttend(attended: Int, total: Int, target: Int, next: Int): Int? {
     if (next <= 0) return null
     val t = target.coerceIn(1, 100)
-    val d = t * (total + next) - 100 * attended
 
+    val d = (2 * t - 1) * (total + next) - 200 * attended
+    val k = (d + 199) / 200
     return when {
         d <= 0 -> 0
-        (d + 99) / 100 <= next -> (d + 99) / 100
+        k <= next -> k
         else -> null
     }
 }
